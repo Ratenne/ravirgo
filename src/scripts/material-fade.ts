@@ -8,6 +8,7 @@ export class MaterialFade {
   if(!original){original={opacity:material.opacity,transparent:material.transparent};this.originals.set(material,original);}
   const transparent=original.transparent||fade<1||original.opacity<1;
   if(material.transparent!==transparent){material.transparent=transparent;material.needsUpdate=true;}
-  material.opacity=original.opacity*fade;
+  const opacity=original.opacity*fade;
+  if(material.opacity!==opacity)material.opacity=opacity;
  }
 }

@@ -30,15 +30,17 @@ export function createShowcasePath({mobile=false,capacity=3}={}){
  const entryEnd=ratios.entry/sum,orbitEnd=entryEnd+ratios.orbit/sum;
  // Preserve the original opposite rest positions for a two-service catalogue.
  const gap=c.modelPhaseGap*(orbitEnd-entryEnd);
- function sample(local:number){
+ function sample(local:number,result:{position:THREE.Vector3;phase:PathPhase;segment:number}={position:new THREE.Vector3(),phase:'before',segment:0}){
+  const position=result.position;
   // Wheel accumulation and cycle wrapping can differ by a sub-pixel input rounding at the dock.
   if(Math.abs(local-entryEnd)<1e-7)local=entryEnd;
   if(Math.abs(local-orbitEnd)<1e-7)local=orbitEnd;
-  if(local<0)return {position:entry.getPoint(0),phase:'before' as PathPhase,segment:0};
-  if(local>1)return {position:exit.getPoint(1),phase:'after' as PathPhase,segment:1};
-  if(local<entryEnd){const u=local/entryEnd;return {position:entry.getPointAt(u),phase:'entry' as PathPhase,segment:u};}
-  if(local<=orbitEnd){const u=(local-entryEnd)/(orbitEnd-entryEnd);return {position:orbit.getPointAt(u),phase:'orbit' as PathPhase,segment:u};}
-  const u=(local-orbitEnd)/(1-orbitEnd);return {position:exit.getPointAt(u),phase:'exit' as PathPhase,segment:u};
+  if(local<0){entry.getPoint(0,position);result.phase='before';result.segment=0;}
+  else if(local>1){exitB.getPoint(1,position);result.phase='after';result.segment=1;}
+  else if(local<entryEnd){result.segment=local/entryEnd;entry.getPointAt(result.segment,position);result.phase='entry';}
+  else if(local<=orbitEnd){result.segment=(local-entryEnd)/(orbitEnd-entryEnd);orbit.getPointAt(result.segment,position);result.phase='orbit';}
+  else{result.segment=(local-orbitEnd)/(1-orbitEnd);const point=exit.getPointAt(result.segment);if(point)position.copy(point);result.phase='exit';}
+  return result;
  }
  const period=1+c.cyclePause;
  // Wrap only while offstage: each visible traversal still contains one whole circle.
