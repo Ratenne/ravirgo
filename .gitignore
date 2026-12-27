@@ -24,3 +24,8 @@ public/assets/**/*.webp.json
 public/assets/*.prompt.txt
 public/assets/original-reference.png
 public/assets/brand/ravirgo-symbol-original.png
+
+# Locally assembled app; deployment workflow force-adds verified production artifacts only.
+public/pickttoup/
+public/pickttoup.incoming/
+public/pickttoup.previous/

@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
-    "build": "astro build",
+    "build": "node scripts/pickttoup-artifact.mjs && astro build",
+    "integrate:pickttoup": "node scripts/pickttoup-artifact.mjs",
     "preview": "astro preview --host 127.0.0.1",
     "test": "npm run test:unit && node qa-loop-showcase.mjs",
     "typecheck": "tsc --noEmit",

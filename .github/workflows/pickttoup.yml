@@ -1,0 +1,64 @@
+name: Integrate Pickttoup web artifact
+on:
+  schedule:
+    - cron: '20 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pickttoup-integration
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find verified main web artifact
+        id: source
+        env:
+          GH_TOKEN: ${{ secrets.PICKTTOUP_ACTIONS_TOKEN }}
+        shell: bash
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo '::notice::Configure a read-only Pickttoup Actions token to enable integration.'
+            exit 0
+          fi
+          run=$(gh api 'repos/Ratenne/pickttoup/actions/workflows/web.yml/runs?branch=main&status=success&per_page=1' --jq '.workflow_runs[0] | [.id,.head_sha,.run_attempt] | @tsv')
+          if [[ -z "$run" ]]; then exit 0; fi
+          read -r id sha attempt <<< "$run"
+          if [[ -f public/pickttoup/build-info.json ]] && [[ "$(node -p "const m=require('./public/pickttoup/build-info.json'); [m.commit,m.workflowRunId,m.workflowRunAttempt].join(':')")" == "$sha:$id:$attempt" ]]; then exit 0; fi
+          artifact=$(gh api "repos/Ratenne/pickttoup/actions/runs/$id/artifacts" --jq '.artifacts[] | select(.name=="pickttoup-web" and .expired==false) | .id')
+          if [[ -z "$artifact" ]]; then echo '::notice::No production artifact available'; exit 0; fi
+          gh run download "$id" --repo Ratenne/pickttoup --name pickttoup-web --dir "$RUNNER_TEMP/pickttoup-web"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "run_id=$id" >> "$GITHUB_OUTPUT"
+          echo "run_attempt=$attempt" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.source.outputs.sha != ''
+        with:
+          node-version: 26
+          cache: npm
+      - name: Verify, integrate and build
+        if: steps.source.outputs.sha != ''
+        env:
+          EXPECTED_PICKTTOUP_SHA: ${{ steps.source.outputs.sha }}
+          EXPECTED_PICKTTOUP_RUN_ID: ${{ steps.source.outputs.run_id }}
+          EXPECTED_PICKTTOUP_RUN_ATTEMPT: ${{ steps.source.outputs.run_attempt }}
+        run: |
+          npm ci
+          npm run integrate:pickttoup -- "$RUNNER_TEMP/pickttoup-web"
+          npm run typecheck
+          npm run test:unit
+          npm run build
+          test -f dist/pickttoup/index.html
+      - name: Update only verified public web files
+        if: steps.source.outputs.sha != ''
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f public/pickttoup
+          git add public/_headers
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m '픽또업 웹 갱신'
+          git push origin HEAD:main

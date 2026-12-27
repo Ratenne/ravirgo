@@ -24,3 +24,5 @@ git push origin main
 - 사이트: `https://ravirgo.com`
 
 기존 GitHub 자동 배포 연결을 유지합니다. 소스에는 서버 실행이나 GPT Site 등록이 필요하지 않습니다.
+
+픽또업 웹 산출물 결합 및 검증 절차는 [픽또업 통합](pickttoup.md)을 참조합니다.
