@@ -8,4 +8,6 @@
 
 `public/_headers`의 생성 블록은 `/pickttoup/*`에 한정되며 실제 데이터 origin의 connect-src와 버전 자산 캐시 헤더를 설정한다. 기존 경로 헤더와 DNS 설정을 변경하지 않는다. 실패 시 검증 전에는 커밋하지 않으며 Cloudflare 이전 정상 배포를 복원하거나 정적 앱 커밋을 revert할 수 있다.
 
-2026-12-28 KST 운영 데이터 Pages `https://pickttoup-data.pages.dev/`를 연결한 최초 검증 웹 산출물을 이 저장소에 결합했다. `build-info.json`에는 private 소스 commit 및 정적 파일 해시를 기록한다. 최초 본은 로컬 검증 빌드이며 이후 정상 main CI artifact가 확인되면 자동화가 갱신한다. `PICKTTOUP_ACTIONS_TOKEN`은 GitHub 본인 인증 후 등록한다.
+2026-12-28 KST 운영 데이터 Pages `https://pickttoup-data.pages.dev/`를 연결한 최초 검증 웹 산출물을 이 저장소에 결합했다. `build-info.json`에는 private 소스 commit 및 정적 파일 해시를 기록한다. 최초 본은 로컬 검증 빌드이며 이후 정상 main CI artifact가 확인되면 자동화가 갱신한다. `PICKTTOUP_ACTIONS_TOKEN`을 등록했다. Pickttoup 한 저장소의 Actions 및 필수 Metadata 읽기 권한만 설정했으며, 2027-12-28 이전 갱신한다.
+
+최초 자동 통합 [실행 기록](https://github.com/Ratenne/ravirgo/actions/runs/52188722205)이 성공했고, 자동 커밋 `0f96f46`의 운영 산출물을 확인했다.
