@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type {Service} from '../data/services';
 import {buildFlowad} from './flowad-model';
+import {buildPickttoup} from './pickttoup-model';
 import {buildServiceSculpture} from './service-models';
 
 const proceduralMaterials=new WeakMap<THREE.Object3D,THREE.Material[]>();
@@ -21,12 +22,13 @@ export function defaultModel(){
  return group;
 }
 export function proceduralModel(source:string,renderer:THREE.WebGLRenderer,compact:boolean,low=false){
- if(source!=='price'&&source!=='receipt'&&source!=='flowad')return {group:defaultModel(),ready:undefined};
+ if(source!=='price'&&source!=='receipt'&&source!=='flowad'&&source!=='pickttoup')return {group:defaultModel(),ready:undefined};
  const group=new THREE.Group(),geometries=new Set<THREE.BufferGeometry>(),materials=new Set<THREE.Material>(),textures=new Set<THREE.Texture>();
  const gold=new THREE.MeshPhysicalMaterial({color:'#c69750',roughness:.42,metalness:.88}),silver=gold.clone(),darkSilver=gold.clone(),paper=new THREE.MeshPhysicalMaterial({color:'#e4d7ba',roughness:.88});
  silver.color.set('#87939d');darkSilver.color.set('#424f60');
  if(source==='flowad')buildFlowad(group,geometries,materials,compact,low);
- const ready=source==='flowad'?undefined:buildServiceSculpture(source,group,{geometries,materials,textures,gold,silver,darkSilver,paper,renderer,compact,low});
+ if(source==='pickttoup')buildPickttoup(group,geometries,materials,compact,low);
+ const ready=source==='price'||source==='receipt'?buildServiceSculpture(source,group,{geometries,materials,textures,gold,silver,darkSilver,paper,renderer,compact,low}):undefined;
  // Dispose unused palette members too; the cache owns every factory allocation.
  proceduralMaterials.set(group,[gold,silver,darkSilver,paper,...materials]);
  return {group,ready};
